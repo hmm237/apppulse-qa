@@ -1,5 +1,7 @@
 # AppPulse QA
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/hmm237-apppulse-qa-vadmps?v=419f37f9e14612dc8a2c620b4a866b58)](https://m8ven.ai/mcp/hmm237-apppulse-qa-vadmps?s=readme&mp=tqkl40.aAh5OHIHUhunBe9Sm3G7C3)
+
 Open-source, zero-install web quality gate and BYO browser regression suite for AI-generated and indie web apps.
 
 ## What's Included (v0.2.0)
