@@ -39,6 +39,16 @@ describe("apppulse-mcp stdio server", () => {
     const toolNames = lines[1].result.tools.map((t: { name: string }) => t.name);
     assert.deepEqual(toolNames, ["audit_url", "audit_html", "audit_sitemap", "compare_bundles"]);
 
+    for (const tool of lines[1].result.tools) {
+      assert.deepEqual(
+        Object.keys(tool.annotations ?? {}).sort(),
+        ["destructiveHint", "idempotentHint", "openWorldHint", "readOnlyHint"],
+        `${tool.name} must declare all four annotation hints`
+      );
+      assert.equal(tool.annotations.readOnlyHint, true, `${tool.name} should be read-only`);
+      assert.equal(tool.annotations.destructiveHint, false, `${tool.name} should not be destructive`);
+    }
+
     const auditPayload = JSON.parse(lines[2].result.content[0].text);
     assert.equal(auditPayload.report.score, 100);
     assert.equal(auditPayload.report.readiness, "READY");

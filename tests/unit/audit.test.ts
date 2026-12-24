@@ -1,6 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { redactSecret, runStaticAudit, SAMPLE_FAILING_HTML } from "../../lib/audit";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { redactSecret, runStaticAudit, SAMPLE_FAILING_HTML, SYNTHETIC_DEMO_OPENAI_KEY } from "../../lib/audit";
 
 const CLEAN_HTML = `<!DOCTYPE html>
 <html lang="en">
@@ -22,7 +24,7 @@ const CLEAN_HTML = `<!DOCTYPE html>
 
 describe("redactSecret", () => {
   it("redacts API keys without exposing the full value", () => {
-    const raw = "sk-proj-SYNTHETIC0000000000000000000000000000";
+    const raw = SYNTHETIC_DEMO_OPENAI_KEY;
     const redacted = redactSecret(raw);
     assert.equal(redacted, "sk-pro...0000");
     assert.equal(redacted.includes("SYNTHETIC"), false);
@@ -139,7 +141,7 @@ describe("runStaticAudit", () => {
       externalScripts: [
         {
           url: "https://example.com/assets/app.js",
-          content: 'const key = "sk-proj-SYNTHETIC0000000000000000000000000000";'
+          content: `const key = "${SYNTHETIC_DEMO_OPENAI_KEY}";`
         }
       ],
       cookieIssues: ["sid (missing Secure, HttpOnly)"]
@@ -152,5 +154,16 @@ describe("runStaticAudit", () => {
     assert.ok(report.findings.some(f => f.id === "h1-multiple"));
     assert.ok(report.findings.some(f => f.id === "header-cors-wildcard"));
     assert.ok(report.findings.some(f => f.id === "cookie-flags-weak"));
+  });
+});
+
+describe("repository hygiene", () => {
+  it("keeps key-shaped literals out of tracked source files", () => {
+    const files = execFileSync("git", ["ls-files"], { encoding: "utf8" })
+      .split("\n")
+      .filter(file => /\.(?:[cm]?[jt]sx?|json|ya?ml|md)$/.test(file) && file !== "package-lock.json");
+    const keyShaped = /\bsk-(?:proj-)?[A-Za-z0-9_-]{24,}\b/;
+    const offenders = files.filter(file => keyShaped.test(readFileSync(file, "utf8")));
+    assert.deepEqual(offenders, [], "Build demo keys at runtime (see SYNTHETIC_DEMO_OPENAI_KEY) instead of writing them out");
   });
 });

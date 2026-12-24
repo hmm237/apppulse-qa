@@ -56,12 +56,17 @@ export interface AuditReport {
   findings: AuditFinding[];
 }
 
+// Fake, non-working OpenAI-style key used only by the demo page and tests, so the
+// scanner has something to catch. It is built from parts so this source file never
+// holds a literal that other secret scanners read as a real key.
+export const SYNTHETIC_DEMO_OPENAI_KEY = ["sk", "proj", `SYNTHETIC${"0".repeat(28)}`].join("-");
+
 export const SAMPLE_FAILING_HTML = `<!DOCTYPE html>
 <html>
 <head>
   <title></title>
   <script>
-    const apiKey = "sk-proj-SYNTHETIC0000000000000000000000000000";
+    const apiKey = "${SYNTHETIC_DEMO_OPENAI_KEY}";
     console.log("Demo app initialized");
   </script>
 </head>

@@ -22,6 +22,9 @@ interface JsonRpcRequest {
   params?: Record<string, unknown>;
 }
 
+// Every tool only reads: audit_url and audit_sitemap fetch public HTTPS pages,
+// audit_html checks the HTML it is given, and compare_bundles reads two local JSON
+// files. None of them writes files, sends data anywhere or changes any state.
 const TOOLS = [
   {
     name: "audit_url",
@@ -33,6 +36,12 @@ const TOOLS = [
         url: { type: "string", description: "Public HTTPS URL to audit (e.g. https://example.com)." }
       },
       required: ["url"]
+    },
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true
     }
   },
   {
@@ -46,6 +55,12 @@ const TOOLS = [
         label: { type: "string", description: "Optional filename or label (default: inline.html)." }
       },
       required: ["html"]
+    },
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
     }
   },
   {
@@ -59,6 +74,12 @@ const TOOLS = [
         maxPages: { type: "number", description: "Max pages to audit (1-12, default 8)." }
       },
       required: ["url"]
+    },
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true
     }
   },
   {
@@ -73,6 +94,12 @@ const TOOLS = [
         tolerance: { type: "number", description: "Pixel diff tolerance percent (0-5, default 0.1)." }
       },
       required: ["baselinePath", "candidatePath"]
+    },
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
     }
   }
 ];
